@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบยืม-คืนหนังสือ DDC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f5f3ef;
+      --surface: #ffffff;
+      --surface-subtle: #faf8f5;
+      --text: #1c1917;
+      --muted: #68625c;
+      --border: #e5e0d8;
+      --primary: #1e40af;
+      --primary-hover: #1d368a;
+      --primary-soft: #eef2ff;
+      --accent: #b45309;
+      --accent-soft: #fef3c7;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --shadow: 0 8px 24px -8px rgba(28, 25, 23, 0.08), 0 2px 6px -1px rgba(28, 25, 23, 0.04);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'IBM Plex Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at top left, #ebe5da 0%, transparent 42%),
+        radial-gradient(circle at top right, #e3e8f8 0%, transparent 38%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    /* Top Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      box-shadow: 0 8px 18px -6px rgba(30, 58, 138, 0.45);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .user-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      padding: 0 6px;
+    }
+
+    .role-tag {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Stats Row */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', 'IBM Plex Sans Thai', sans-serif;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .card-subtitle {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Auth Tabs & Forms */
+    .auth-box {
+      max-width: 680px;
+      margin: 0 auto 22px;
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 7px 16px;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #44403c;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      background: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 9px;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.05s ease, background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-success:hover {
+      background: #166534;
+    }
+
+    .btn-ghost {
+      background: var(--surface-subtle);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+    }
+
+    .btn-ghost:hover {
+      background: #efeae1;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: grid;
+      grid-template-columns: minmax(220px, 1.2fr) minmax(220px, 1fr);
+      gap: 12px;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    thead {
+      background: var(--surface-subtle);
+    }
+
+    th {
+      text-align: left;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #fcfbfa;
+    }
+
+    .ddc-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 4px 9px;
+      border-radius: 7px;
+      display: inline-block;
+      white-space: nowrap;
+    }
+
+    .category-text {
+      font-size: 13px;
+      color: #44403c;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .status-badge::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    .status-ok {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .status-ok::before {
+      background: var(--success);
+    }
+
+    .status-out {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .status-out::before {
+      background: var(--danger);
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* History Timeline */
+    .history-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+
+    .action-tag {
+      font-weight: 600;
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin: 0 4px;
+    }
+
+    .tag-borrow {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .tag-return {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    /* Toast Notification */
+    .toast-container {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 360px;
+    }
+
+    .toast {
+      background: var(--text);
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+      animation: slideUp 0.2s ease;
+    }
+
+    .toast.error {
+      background: var(--danger);
+    }
+
+    .toast.success {
+      background: var(--success);
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 820px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .filter-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">📚</div>
+        <div>
+          <h1>ระบบยืม-คืนหนังสือ DDC</h1>
+          <p>Dewey Decimal Classification · Node.js &amp; Express</p>
+        </div>
+      </div>
+      <div id="authStatus" class="user-bar"></div>
+    </header>
+
+    <!-- สรุปสถิติ -->
+    <section class="stats-grid" aria-label="สรุปสถานะหนังสือ">
+      <div class="stat-card">
+        <div class="stat-label">หนังสือทั้งหมด (ที่แสดง)</div>
+        <div class="stat-value" id="statTotal">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">พร้อมให้ยืม</div>
+        <div class="stat-value" id="statAvailable" style="color: var(--success);">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">กำลังถูกยืม</div>
+        <div class="stat-value" id="statBorrowed" style="color: var(--danger);">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">รายการประวัติทั้งหมด</div>
+        <div class="stat-value" id="statHistory" style="color: var(--primary);">0</div>
+      </div>
+    </section>
+
+    <!-- เข้าสู่ระบบ / สมัครสมาชิก -->
+    <section id="authCard" class="card auth-box">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">บัญชีผู้ใช้งานระบบ</h2>
+          <p class="card-subtitle">ผู้ดูแลเริ่มต้น: <strong>admin@library.local</strong> · รหัสผ่าน: <strong>admin1234</strong></p>
+        </div>
+        <div class="tabs" role="tablist">
+          <button type="button" id="tabLoginBtn" class="tab-btn active" role="tab">เข้าสู่ระบบ</button>
+          <button type="button" id="tabRegisterBtn" class="tab-btn" role="tab">สมัครสมาชิกใหม่</button>
+        </div>
+      </div>
+
+      <form id="loginForm" class="form-grid">
+        <div class="field">
+          <label for="loginEmail">อีเมล</label>
+          <input type="email" id="loginEmail" placeholder="name@example.com" required />
+        </div>
+        <div class="field">
+          <label for="loginPassword">รหัสผ่าน</label>
+          <input type="password" id="loginPassword" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="btn-primary">เข้าสู่ระบบ</button>
+      </form>
+
+      <form id="registerForm" class="form-grid" style="display: none;">
+        <div class="field">
+          <label for="regName">ชื่อ-นามสกุล</label>
+          <input type="text" id="regName" placeholder="สมหญิง รักการอ่าน" required />
+        </div>
+        <div class="field">
+          <label for="regEmail">อีเมล</label>
+          <input type="email" id="regEmail" placeholder="somying@example.com" required />
+        </div>
+        <div class="field">
+          <label for="regPassword">รหัสผ่าน (อย่างน้อย 6 ตัว)</label>
+          <input type="password" id="regPassword" placeholder="อย่างน้อย 6 ตัวอักษร" minlength="6" required />
+        </div>
+        <button type="submit" class="btn-success">สมัครสมาชิก</button>
+      </form>
+    </section>
+
+    <!-- เพิ่มหนังสือใหม่ -->
+    <section id="addBookCard" class="card" style="display: none;">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">เพิ่มหนังสือเข้าระบบ</h2>
+          <p class="card-subtitle">ระบุเลขหมู่ DDC รูปแบบ 3 หลัก เช่น 005.133, 510 หรือ 823.91 ระบบจะจัดหมวดใหญ่ให้อัตโนมัติ</p>
+        </div>
+      </div>
+      <form id="addBookForm" class="form-grid">
+        <div class="field">
+          <label for="titleInput">ชื่อหนังสือ</label>
+          <input type="text" id="titleInput" placeholder="เช่น คู่มือ Node.js ฉบับสมบูรณ์" required />
+        </div>
+        <div class="field">
+          <label for="authorInput">ผู้แต่ง</label>
+          <input type="text" id="authorInput" placeholder="เช่น อภิชาติ เก่งงาน" required />
+        </div>
+        <div class="field">
+          <label for="ddcInput">เลขหมู่ DDC</label>
+          <input
+            type="text"
+            id="ddcInput"
+            placeholder="005.133"
+            pattern="^\d{3}(\.\d+)?$"
+            title="กรอกตัวเลข 3 หลัก และอาจมีจุดทศนิยม เช่น 005.13"
+            required
+          />
+        </div>
+        <button type="submit" class="btn-primary">+ เพิ่มหนังสือ</button>
+      </form>
+    </section>
+
+    <!-- รายการหนังสือ + ค้นหา + กรอง DDC -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">รายการหนังสือในห้องสมุด</h2>
+          <p class="card-subtitle">กรองตามหมวดใหญ่ DDC 000–900 หรือค้นหาจากชื่อเรื่อง ผู้แต่ง และเลขหมู่</p>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="field">
+          <label for="ddcFilter">หมวดหมู่ DDC (000 - 900)</label>
+          <select id="ddcFilter">
+            <option value="ALL">ทุกหมวด DDC (000 - 900)</option>
+            <option value="000">000 - เบ็ดเตล็ด / ความรู้ทั่วไป / คอมพิวเตอร์</option>
+            <option value="100">100 - ปรัชญาและจิตวิทยา</option>
+            <option value="200">200 - ศาสนา</option>
+            <option value="300">300 - สังคมศาสตร์</option>
+            <option value="400">400 - ภาษา</option>
+            <option value="500">500 - วิทยาศาสตร์และคณิตศาสตร์</option>
+            <option value="600">600 - เทคโนโลยีและวิทยาศาสตร์ประยุกต์</option>
+            <option value="700">700 - ศิลปะและนันทนาการ</option>
+            <option value="800">800 - วรรณกรรม</option>
+            <option value="900">900 - ประวัติศาสตร์และภูมิศาสตร์</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="searchInput">คำค้นหา</label>
+          <input type="text" id="searchInput" placeholder="พิมพ์ชื่อหนังสือ ผู้แต่ง หรือเลข DDC..." />
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>เลข DDC</th>
+              <th>หมวดหลัก</th>
+              <th>ชื่อหนังสือ</th>
+              <th>ผู้แต่ง</th>
+              <th>สถานะ</th>
+              <th>ผู้ยืมปัจจุบัน</th>
+              <th>การดำเนินการ</th>
+            </tr>
+          </thead>
+          <tbody id="bookTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ประวัติการยืม-คืน -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">ประวัติการยืม-คืนล่าสุด</h2>
+          <p class="card-subtitle">แสดงรายการทำรายการย้อนหลังสูงสุด 12 รายการ</p>
+        </div>
+      </div>
+      <ul id="historyList" class="history-list"></ul>
+    </section>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script>
+    let currentUser = null;
+
+    const tabLoginBtn = document.getElementById('tabLoginBtn');
+    const tabRegisterBtn = document.getElementById('tabRegisterBtn');
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.2s ease';
+        setTimeout(() => el.remove(), 220);
+      }, 2800);
+    }
+
+    tabLoginBtn.addEventListener('click', () => {
+      loginForm.style.display = 'grid';
+      registerForm.style.display = 'none';
+      tabLoginBtn.classList.add('active');
+      tabRegisterBtn.classList.remove('active');
+    });
+
+    tabRegisterBtn.addEventListener('click', () => {
+      registerForm.style.display = 'grid';
+      loginForm.style.display = 'none';
+      tabRegisterBtn.classList.add('active');
+      tabLoginBtn.classList.remove('active');
+    });
+
+    async function checkAuth() {
+      const res = await fetch('/api/auth/me');
+      const data = await res.json();
+      currentUser = data.user;
+      renderAuthUI();
+    }
+
+    function renderAuthUI() {
+      const authStatus = document.getElementById('authStatus');
+      const authCard = document.getElementById('authCard');
+      const addBookCard = document.getElementById('addBookCard');
+
+      if (currentUser) {
+        authStatus.innerHTML = `
+          <div class="user-pill">
+            <span>สวัสดี, <strong>${escapeHtml(currentUser.name)}</strong></span>
+            <span class="role-tag">${escapeHtml(currentUser.role)}</span>
+          </div>
+          <button type="button" class="btn-ghost" onclick="logout()">ออกจากระบบ</button>
+        `;
+        authCard.style.display = 'none';
+        addBookCard.style.display = 'block';
+      } else {
+        authStatus.innerHTML = `
+          <span class="muted" style="padding: 0 8px;">ยังไม่ได้เข้าสู่ระบบ</span>
+        `;
+        authCard.style.display = 'block';
+        addBookCard.style.display = 'none';
+      }
+      loadLibrary();
+    }
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value;
+      const password = document.getElementById('loginPassword').value;
+
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        loginForm.reset();
+        showToast(`เข้าสู่ระบบสำเร็จ ยินดีต้อนรับ ${data.name}`, 'success');
+        await checkAuth();
+      } else {
+        showToast(data.message || 'เข้าสู่ระบบไม่สำเร็จ', 'error');
+      }
+    });
+
+    registerForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('regName').value;
+      const email = document.getElementById('regEmail').value;
+      const password = document.getElementById('regPassword').value;
+
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        registerForm.reset();
+        showToast(`สมัครสมาชิกเรียบร้อยแล้ว ยินดีต้อนรับ ${data.name}`, 'success');
+        await checkAuth();
+      } else {
+        showToast(data.message || 'สมัครสมาชิกไม่สำเร็จ', 'error');
+      }
+    });
+
+    async function logout() {
+      await fetch('/api/auth/logout', { method: 'POST' });
+      showToast('ออกจากระบบแล้ว');
+      await checkAuth();
+    }
+
+    async function loadLibrary() {
+      const ddc = document.getElementById('ddcFilter').value;
+      const q = document.getElementById('searchInput').value;
+      const params = new URLSearchParams({ ddc, q });
+
+      const res = await fetch(`/api/library?${params.toString()}`);
+      const data = await res.json();
+      updateStats(data.books, data.history);
+      renderBooks(data.books);
+      renderHistory(data.history);
+    }
+
+    function updateStats(books, history) {
+      const total = books.length;
+      const available = books.filter(b => b.available).length;
+      const borrowed = total - available;
+
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statAvailable').textContent = available;
+      document.getElementById('statBorrowed').textContent = borrowed;
+      document.getElementById('statHistory').textContent = history.length;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderBooks(books) {
+      const tbody = document.getElementById('bookTableBody');
+      tbody.innerHTML = '';
+
+      if (books.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" style="text-align:center; padding: 28px;" class="muted">
+              ไม่พบหนังสือที่ตรงกับเงื่อนไขการค้นหา
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      books.forEach(book => {
+        let actionHtml = '<span class="muted">เข้าสู่ระบบเพื่อทำรายการ</span>';
+        if (currentUser) {
+          if (book.available) {
+            actionHtml = `<button class="btn-primary" onclick="borrowBook(${book.id})">ยืมหนังสือ</button>`;
+          } else {
+            actionHtml = `<button class="btn-success" onclick="returnBook(${book.id})">คืนหนังสือ</button>`;
+          }
+        }
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="muted">${book.id}</td>
+          <td><span class="ddc-code">${escapeHtml(book.ddcCode || '-')}</span></td>
+          <td><span class="category-text">${escapeHtml(book.ddcCategory || '-')}</span></td>
+          <td><strong>${escapeHtml(book.title)}</strong></td>
+          <td>${escapeHtml(book.author)}</td>
+          <td>
+            ${book.available
+              ? '<span class="status-badge status-ok">ว่าง</span>'
+              : '<span class="status-badge status-out">ถูกยืม</span>'}
+          </td>
+          <td>${book.borrower ? escapeHtml(book.borrower) : '<span class="muted">-</span>'}</td>
+          <td>${actionHtml}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderHistory(history) {
+      const ul = document.getElementById('historyList');
+      ul.innerHTML = '';
+
+      if (!history || history.length === 0) {
+        ul.innerHTML = '<li class="muted" style="padding: 8px 4px;">ยังไม่มีประวัติการยืม-คืน</li>';
+        return;
+      }
+
+      history.slice(0, 12).forEach(item => {
+        const time = new Date(item.timestamp).toLocaleString('th-TH');
+        const isBorrow = item.action === 'ยืม';
+        const li = document.createElement('li');
+        li.className = 'history-item';
+        li.innerHTML = `
+          <div>
+            <strong>${escapeHtml(item.borrower)}</strong>
+            <span class="action-tag ${isBorrow ? 'tag-borrow' : 'tag-return'}">${escapeHtml(item.action)}</span>
+            <strong>${escapeHtml(item.title)}</strong>
+            ${item.ddcCode ? `<span class="ddc-code" style="margin-left:6px; padding:2px 7px; font-size:11.5px;">DDC ${escapeHtml(item.ddcCode)}</span>` : ''}
+          </div>
+          <span class="muted">${escapeHtml(time)}</span>
+        `;
+        ul.appendChild(li);
+      });
+    }
+
+    document.getElementById('addBookForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = document.getElementById('titleInput').value;
+      const author = document.getElementById('authorInput').value;
+      const ddcCode = document.getElementById('ddcInput').value;
+
+      const res = await fetch('/api/books', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, author, ddcCode })
+      });
+
+      const data = await res.json();
+      if (res.ok) {
+        e.target.reset();
+        showToast(`เพิ่มหนังสือ "${data.title}" เรียบร้อยแล้ว`, 'success');
+        loadLibrary();
+      } else {
+        showToast(data.message || 'เพิ่มหนังสือไม่สำเร็จ', 'error');
+      }
+    });
+
+    async function borrowBook(id) {
+      const res = await fetch(`/api/books/${id}/borrow`, { method: 'POST' });
+      const data = await res.json();
+      if (res.ok) {
+        showToast(`ยืม "${data.title}" สำเร็จ`, 'success');
+        loadLibrary();
+      } else {
+        showToast(data.message || 'ยืมหนังสือไม่สำเร็จ', 'error');
+      }
+    }
+
+    async function returnBook(id) {
+      const res = await fetch(`/api/books/${id}/return`, { method: 'POST' });
+      const data = await res.json();
+      if (res.ok) {
+        showToast(`คืน "${data.title}" สำเร็จ`, 'success');
+        loadLibrary();
+      } else {
+        showToast(data.message || 'คืนหนังสือไม่สำเร็จ', 'error');
+      }
+    }
+
+    document.getElementById('ddcFilter').addEventListener('change', loadLibrary);
+    document.getElementById('searchInput').addEventListener('input', loadLibrary);
+
+    checkAuth();
+  </script>
+</body>
+</html>

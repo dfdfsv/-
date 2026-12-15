@@ -1,0 +1,18 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "name": "บรรณารักษ์ระบบ",
+      "email": "admin@library.local",
+      "role": "librarian",
+      "passwordHash": "94984669482eb5e63923ac297fe0fd1b:ec9a00577936e2a035273f89d9a48a8206623cda2f19c87d26368755183927d36bc3f4409e623d6fcc21de18c680109adbe3975a65e6ea3c006faa0cd6511d34"
+    },
+    {
+      "id": 2,
+      "name": "eee-eee",
+      "email": "rerdf@gmail.com",
+      "role": "member",
+      "passwordHash": "18a126b12f5a14f205e2e1e187390f5e:cb04202e28ece3194a393ee95b0069265436cb9b359411b24a8656c2ea599773e75fa8b160f82d4fd799ed97942c9e40df9e0880d1f413d93bf187eaf945fec3"
+    }
+  ]
+}

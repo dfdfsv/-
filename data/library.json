@@ -1,0 +1,54 @@
+{
+  "books": [
+    {
+      "id": 1,
+      "title": "JavaScript สำหรับผู้เริ่มต้น",
+      "author": "เดโชพล ใจดี",
+      "ddcCode": "005.133",
+      "ddcCategory": "000 - เบ็ดเตล็ด / ความรู้ทั่วไป / คอมพิวเตอร์",
+      "available": true,
+      "borrower": null,
+      "borrowedAt": null
+    },
+    {
+      "id": 2,
+      "title": "การจัดการฐานข้อมูลเชิงสัมพันธ์",
+      "author": "วิภาดา รักเรียน",
+      "ddcCode": "005.74",
+      "ddcCategory": "000 - เบ็ดเตล็ด / ความรู้ทั่วไป / คอมพิวเตอร์",
+      "available": true,
+      "borrower": null,
+      "borrowedAt": null
+    },
+    {
+      "id": 3,
+      "title": "หลักเศรษฐศาสตร์เบื้องต้น",
+      "author": "กิตติพงษ์ มั่นคง",
+      "ddcCode": "330",
+      "ddcCategory": "300 - สังคมศาสตร์",
+      "available": true,
+      "borrower": null,
+      "borrowedAt": null
+    }
+  ],
+  "history": [
+    {
+      "id": 1797320119711,
+      "bookId": 1,
+      "title": "JavaScript สำหรับผู้เริ่มต้น",
+      "ddcCode": "005.133",
+      "borrower": "นุติ",
+      "action": "คืน",
+      "timestamp": "2026-12-15T07:35:19.711Z"
+    },
+    {
+      "id": 1797320117244,
+      "bookId": 1,
+      "title": "JavaScript สำหรับผู้เริ่มต้น",
+      "ddcCode": "005.133",
+      "borrower": "นุติ",
+      "action": "ยืม",
+      "timestamp": "2026-12-15T07:35:17.244Z"
+    }
+  ]
+}
